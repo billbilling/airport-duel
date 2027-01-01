@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AIRPORT DUEL · 三字码对决</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-a"></div>
+<div class="bg-glow bg-glow-b"></div>
+
+<div class="app">
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand" id="brandHome">
+      <div class="brand-icon">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+          <circle cx="20" cy="20" r="10" stroke="currentColor" stroke-width="1.2" opacity=".35"/>
+          <path d="M20 3v34M3 20h34" stroke="currentColor" stroke-width="1" opacity=".25"/>
+          <path d="M20 20L31 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M29.5 7.5l3.2-.8-.8 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="20" r="2.6" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>AIRPORT DUEL</strong>
+        <span>中国及世界机场三字码对决</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill" id="wsStatus"><span class="dot"></span><span id="wsStatusText">连接中…</span></div>
+      <button class="icon-btn" id="soundBtn" title="音效开关" aria-label="音效开关">🔊</button>
+      <button class="profile-chip" id="profileBtn">
+        <span class="avatar" id="myAvatar">✈️</span>
+        <span id="myName">飞行员</span>
+        <span class="chevron">▾</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 大厅 -->
+  <main id="screen-lobby" class="screen active">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> RADAR ONLINE · 中国全境 + 世界名场 <b id="airportCount">367</b> 座机场</div>
+        <h1>看懂这三个字母，<br><span class="grad">你就是空中管制员</span></h1>
+        <p class="hero-sub">给出 IATA 三字码，抢答对应的中国民航机场或世界知名枢纽。和真人实时联机 PK，或挑战不同段位的 AI 机长，把名字飞上排行榜。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="heroQuickBtn">
+            <span>⚡</span> 立即联机匹配
+          </button>
+          <button class="btn btn-ghost btn-lg" id="heroAiBtn">
+            <span>🤖</span> 人机对抗
+          </button>
+        </div>
+        <div class="hero-metrics">
+          <div><strong id="onlineCount">--</strong><span>在线飞行员</span></div>
+          <div class="sep"></div>
+          <div><strong>15<small>s</small></strong><span>每题限时</span></div>
+          <div class="sep"></div>
+          <div><strong>10<small>题</small></strong><span>一局对决</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="radar">
+          <div class="radar-sweep"></div>
+          <div class="radar-ring r1"></div>
+          <div class="radar-ring r2"></div>
+          <div class="radar-ring r3"></div>
+          <div class="radar-cross"></div>
+          <div class="blip" style="--x:64%;--y:28%;--d:0s"><i></i><b>PEK</b></div>
+          <div class="blip" style="--x:72%;--y:62%;--d:1.4s"><i></i><b>PVG</b></div>
+          <div class="blip" style="--x:36%;--y:70%;--d:2.2s"><i></i><b>CAN</b></div>
+          <div class="blip" style="--x:28%;--y:34%;--d:.8s"><i></i><b>CTU</b></div>
+          <div class="radar-center">CHINA<br>ATC</div>
+        </div>
+        <div class="floating-code">
+          <div class="fc-label">DEPARTURE · IATA</div>
+          <div class="fc-letters" id="demoCode">PEK</div>
+          <div class="fc-caption" id="demoCaption">北京首都国际机场</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-head">
+      <h2>选择你的航线</h2>
+      <span>SELECT MODE</span>
+    </section>
+
+    <section class="mode-grid">
+      <!-- 联机 PK -->
+      <article class="mode-card card-online">
+        <div class="mode-top">
+          <div class="mode-ico">⚡</div>
+          <span class="mode-tag tag-live">LIVE 实时</span>
+        </div>
+        <h3>联机 PK</h3>
+        <p>与真实玩家同步答题，先手加分、速度加分，实时看到对手的作答状态。</p>
+        <div class="quick-row">
+          <button class="btn btn-primary btn-block" id="quickBtn">快速匹配对手</button>
+        </div>
+        <div class="divider"><span>或约战好友</span></div>
+        <div class="room-row">
+          <button class="btn btn-soft" id="createRoomBtn">＋ 创建房间</button>
+          <button class="btn btn-soft" id="joinRoomBtn">🔑 输入房间号</button>
+        </div>
+        <p class="mode-hint">快速匹配按「作答方式」分池配对并计入 Rating · 房间码对局不计 Rating</p>
+      </article>
+
+      <!-- 人机对抗 -->
+      <article class="mode-card card-ai">
+        <div class="mode-top">
+          <div class="mode-ico">🤖</div>
+          <span class="mode-tag">AI 对手</span>
+        </div>
+        <h3>人机对抗</h3>
+        <p>没有队友也能开打。选择与你的段位匹配的 AI 机长，练习反应和识别速度。</p>
+        <div class="level-list" id="levelList">
+          <button class="level-item" data-level="rookie"><span>🛩️</span><b>见习塔台</b><small>轻松 · 准确率 52%</small></button>
+          <button class="level-item selected" data-level="pilot"><span>✈️</span><b>航线机长</b><small>标准 · 准确率 76%</small></button>
+          <button class="level-item" data-level="captain"><span>🛫</span><b>王牌机长</b><small>困难 · 准确率 91%</small></button>
+          <button class="level-item" data-level="ace"><span>🛰️</span><b>雷达之王</b><small>地狱 · 准确率 97%</small></button>
+        </div>
+        <button class="btn btn-primary btn-block" id="startAiBtn">开始人机对抗</button>
+      </article>
+
+      <!-- 设置与排行榜 -->
+      <article class="mode-card card-rank">
+        <div class="mode-top">
+          <div class="mode-ico">🏆</div>
+          <span class="mode-tag">GLOBAL RANK</span>
+        </div>
+        <h3>排行榜 & 设置</h3>
+        <p>覆盖中国内地全部 268 座运输机场、港澳台及 94 座世界名场。Rating 采用 Glicko-2，四选一与填空并行计分（填空分值更高），合并成一张综合榜。</p>
+        <div class="setting-group">
+          <label>题库范围（国内为主 · 含世界名场）</label>
+          <div class="seg" id="tierSeg">
+            <button data-tier="1">常见</button>
+            <button data-tier="2" class="selected">进阶</button>
+            <button data-tier="3">全部</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>作答方式</label>
+          <div class="seg" id="inputSeg">
+            <button data-input="choice" class="selected">四选一</button>
+            <button data-input="type">打字输入</button>
+          </div>
+        </div>
+        <div class="my-rating" id="myRating"></div>
+        <div class="combined-card" id="combinedCard" hidden></div>
+        <div class="rank-preview" id="rankPreview"></div>
+        <button class="btn btn-soft btn-block" id="openRankBtn">查看完整排行榜 →</button>
+      </article>
+    </section>
+
+    <footer class="footer">数据仅供娱乐与学习 · IATA 三字码以实际航司与机场公布为准 · Made for aviation fans ✈️</footer>
+  </main>
+
+  <!-- 匹配中 -->
+  <main id="screen-queue" class="screen">
+    <div class="center-stage">
+      <div class="radar radar-sm">
+        <div class="radar-sweep"></div>
+        <div class="radar-ring r1"></div>
+        <div class="radar-ring r2"></div>
+        <div class="radar-ring r3"></div>
+        <div class="radar-cross"></div>
+        <div class="radar-center">SCAN</div>
+      </div>
+      <h2 class="stage-title">正在搜索对手 <span class="ellipsis">···</span></h2>
+      <p class="stage-sub" id="queueSub">雷达已锁定频段，请稍候，匹配成功后自动开赛</p>
+      <button class="btn btn-ghost" id="cancelQueueBtn">取消匹配</button>
+    </div>
+  </main>
+
+  <!-- 房间等待 -->
+  <main id="screen-room" class="screen">
+    <div class="center-stage room-stage">
+      <div class="eyebrow">PRIVATE ROOM · 约战房间</div>
+      <h2 class="stage-title">把房间号发给好友</h2>
+      <div class="code-box" id="roomCodeBox" title="点击复制">
+        <span id="roomCode">------</span>
+        <small>点击复制</small>
+      </div>
+      <div class="seats">
+        <div class="seat filled">
+          <span class="seat-avatar" id="seat1Avatar">✈️</span>
+          <b id="seat1Name">你</b>
+          <small>已就位</small>
+        </div>
+        <div class="seat-vs">VS</div>
+        <div class="seat" id="seat2">
+          <span class="seat-avatar">?</span>
+          <b>等待对手</b>
+          <small>分享房间号邀请</small>
+        </div>
+      </div>
+      <p class="stage-sub" id="roomSub">两人到齐后自动开始 10 题对决</p>
+      <button class="btn btn-ghost" id="leaveRoomBtn">离开房间</button>
+    </div>
+  </main>
+
+  <!-- 对战 -->
+  <main id="screen-game" class="screen">
+    <div class="game-wrap">
+      <div class="game-top">
+        <button class="btn btn-mini" id="quitGameBtn">← 退出</button>
+        <div class="mode-badge" id="gameModeBadge">联机 PK</div>
+        <div class="progress-wrap">
+          <div class="progress-dots" id="progressDots"></div>
+          <span id="questionCounter">第 1 / 10 题</span>
+        </div>
+      </div>
+
+      <!-- 计分板 -->
+      <div class="scoreboard">
+        <div class="player-card me" id="cardMe">
+          <div class="pc-head">
+            <span class="pc-avatar" id="meCardAvatar">✈️</span>
+            <div class="pc-name"><b id="meCardName">我</b><small id="meStreak"></small></div>
+            <span class="pc-status" id="meStatus">思考中</span>
+          </div>
+          <div class="pc-score" id="meScore">0</div>
+          <div class="pc-bar"><i id="meBar"></i></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="player-card opp" id="cardOpp">
+          <div class="pc-head">
+            <span class="pc-avatar" id="oppCardAvatar">🤖</span>
+            <div class="pc-name"><b id="oppCardName">对手</b><small id="oppStreak"></small></div>
+            <span class="pc-status" id="oppStatus">思考中</span>
+          </div>
+          <div class="pc-score" id="oppScore">0</div>
+          <div class="pc-bar"><i id="oppBar"></i></div>
+        </div>
+      </div>
+
+      <!-- 倒计时 -->
+      <div class="timer-row">
+        <span>⏱ 剩余时间</span>
+        <div class="timer-track"><i id="timerFill"></i></div>
+        <strong id="timerText">15.0s</strong>
+      </div>
+
+      <!-- 题目核心 -->
+      <div class="question-stage" id="questionStage">
+        <div class="q-meta">
+          <span class="q-label">IATA CODE · 三字码</span>
+          <span class="hint-chip" id="hintChip">线索：<b id="hintProvince">--</b></span>
+        </div>
+        <div class="code-tiles" id="codeTiles">
+          <div class="tile"><span></span></div>
+          <div class="tile"><span></span></div>
+          <div class="tile"><span></span></div>
+        </div>
+        <h2 class="q-prompt" id="qPrompt">这是哪座机场？</h2>
+
+        <div class="answer-area" id="answerArea"></div>
+
+        <div class="emote-bar" id="emoteBar">
+          <span>互动：</span>
+          <button data-emoji="👏">👏</button>
+          <button data-emoji="🔥">🔥</button>
+          <button data-emoji="✈️">✈️</button>
+          <button data-emoji="😎">😎</button>
+          <button data-emoji="😤">😤</button>
+        </div>
+      </div>
+
+      <!-- 回合揭晓 -->
+      <div class="round-panel" id="roundPanel" hidden>
+        <div class="rp-head">
+          <span class="rp-badge" id="rpBadge">正确答案</span>
+          <strong id="rpAnswer">--</strong>
+        </div>
+        <p class="rp-fact" id="rpFact"></p>
+        <div class="rp-details" id="rpDetails"></div>
+        <div class="rp-next" id="rpNext">下一题即将开始…</div>
+      </div>
+
+      <div class="emote-float" id="emoteFloat"></div>
+    </div>
+  </main>
+
+  <!-- 结算 -->
+  <main id="screen-result" class="screen">
+    <div class="center-stage result-stage">
+      <div class="verdict-icon" id="verdictIcon">🏆</div>
+      <div class="eyebrow" id="verdictSub">MATCH COMPLETE</div>
+      <h1 class="verdict" id="verdictTitle">胜利！</h1>
+      <div class="result-score">
+        <div><small id="resMeName">我</small><strong id="resMeScore">0</strong></div>
+        <span>:</span>
+        <div><small id="resOppName">对手</small><strong id="resOppScore">0</strong></div>
+      </div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="rating-card" id="ratingCard" hidden></div>
+      <div class="rank-toast" id="rankToast"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="rematchBtn">再来一局 ↻</button>
+        <button class="btn btn-ghost" id="resultLobbyBtn">返回大厅</button>
+      </div>
+    </div>
+    <canvas id="confetti" hidden></canvas>
+  </main>
+
+  <!-- 排行榜 -->
+  <main id="screen-rank" class="screen">
+    <div class="rank-wrap">
+      <div class="rank-header">
+        <div>
+          <div class="eyebrow">GLICKO-2 RATING</div>
+          <h1>飞行荣誉榜</h1>
+        </div>
+        <button class="btn btn-ghost btn-mini" id="rankBackBtn">← 返回</button>
+      </div>
+
+      <div class="rank-filters">
+        <div class="seg seg-period" id="rankPeriod">
+          <button class="selected" data-period="all">总榜</button>
+          <button data-period="week">近 7 天</button>
+          <button data-period="today">今日</button>
+        </div>
+        <div class="weight-legend" id="weightLegend">
+          <span>分值</span>
+          <b>四选一 ×0.5</b><b>填空 ×0.5</b><i>·</i>
+          <b>常见 ×0.85</b><b>进阶 ×1.0</b><b>全库 ×1.2</b><i>·</i><b>人机 ×0.75</b>
+        </div>
+      </div>
+
+      <p class="rank-note" id="rankNote"></p>
+      <div class="podium" id="podium"></div>
+      <div class="rank-table" id="rankTable"></div>
+      <p class="rank-foot">四选一与填空是两条<b>平行</b>的路，任选一科都能上榜：只打一科的综合分就是该科分值，
+        两科都打取平均。填空要手打机场名，<b>分值系数 ×1.25</b>（四选一 ×1.0），同样的胜负涨得更多。
+        每局的 Rating 变化还会再乘题库难度与对局模式系数（常见 ×0.85 / 进阶 ×1 / 全库 ×1.2，人机 ×0.75）。
+        RD &gt; 110 标记为适应期；私人房与中途离场不计分。今日 / 近 7 天为赋分后的综合分变化榜。</p>
+    </div>
+  </main>
+</div>
+
+<!-- 弹窗：设置昵称 / 加入房间 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">×</button>
+    <h3 id="modalTitle">设置飞行员信息</h3>
+    <p id="modalDesc"></p>
+    <input id="modalInput" maxlength="16" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-primary" id="modalConfirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/airports.js"></script>
+<script src="/shared/game.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
